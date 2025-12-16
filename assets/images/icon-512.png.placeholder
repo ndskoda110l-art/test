@@ -1,0 +1,10 @@
+PLACEHOLDER: Create a 512x512 PNG icon for the PWA
+For production, create an icon with:
+- Size: 512x512 pixels
+- Theme: 4 CARS s.r.o. branding colors
+- Icon: Label/tag symbol with "LF" text
+- Background: #1976D2 (blue)
+- Foreground: White
+
+You can generate this using any graphic design tool or online icon generator.
+Rename this file to icon-512.png after creating the actual icon.

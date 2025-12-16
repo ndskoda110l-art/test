@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1976D2">
+    <meta name="description" content="Label Factory - Generátor multilingual etikiet pre 4 CARS s.r.o.">
+
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Label Factory">
+
+    <title>Label Factory - 4 CARS s.r.o.</title>
+
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="icon" type="image/png" href="assets/images/icon-192.png">
+    <link rel="apple-touch-icon" href="assets/images/icon-192.png">
+</head>
+<body>
+    <!-- Header -->
+    <header class="app-header">
+        <h1>🏷️ Label Factory</h1>
+        <p class="subtitle">4 CARS s.r.o. - Etikety 68×38 mm</p>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+
+        <!-- Step 1: Product Selection -->
+        <section id="step1" class="step active">
+            <h2>Krok 1: Výber produktu</h2>
+
+            <div class="input-group">
+                <label>EAN/SKU:</label>
+                <div class="barcode-input">
+                    <input type="text" id="ean-input" placeholder="Zadajte alebo naskenujte EAN">
+                    <button id="scan-barcode-btn" class="btn btn-secondary">📷 Scan</button>
+                </div>
+                <button id="search-product-btn" class="btn btn-primary">🔍 Vyhľadať produkt</button>
+            </div>
+
+            <div class="divider">ALEBO</div>
+
+            <div class="input-group">
+                <label>Manuálny vstup:</label>
+                <input type="text" id="manual-brand" placeholder="Značka/Brand">
+                <input type="text" id="manual-name" placeholder="Názov produktu">
+                <input type="text" id="manual-sku" placeholder="SKU (voliteľné)">
+                <button id="manual-continue-btn" class="btn btn-primary">Pokračovať</button>
+            </div>
+
+            <div id="product-info" class="product-card hidden">
+                <h3>Nájdený produkt:</h3>
+                <p><strong>Značka:</strong> <span id="display-brand"></span></p>
+                <p><strong>Názov:</strong> <span id="display-name"></span></p>
+                <p><strong>SKU:</strong> <span id="display-sku"></span></p>
+                <button id="confirm-product-btn" class="btn btn-success">✓ Potvrdiť</button>
+            </div>
+        </section>
+
+        <!-- Step 2: Capture Original Text -->
+        <section id="step2" class="step">
+            <h2>Krok 2: Zachytiť text z obalu</h2>
+
+            <div class="camera-container">
+                <input type="file" id="photo-input" accept="image/*" capture="environment" multiple class="file-input">
+                <button id="take-photo-btn" class="btn btn-primary btn-large">
+                    📸 Odfotiť text (max 3 fotky)
+                </button>
+            </div>
+
+            <div id="photo-preview" class="photo-grid"></div>
+
+            <div class="input-group">
+                <button id="process-ocr-btn" class="btn btn-success" disabled>
+                    🔍 Rozpoznať text (OCR)
+                </button>
+            </div>
+
+            <div id="ocr-result" class="ocr-box hidden">
+                <h3>Rozpoznaný text:</h3>
+                <div id="ocr-text" class="ocr-content"></div>
+                <p class="ocr-confidence">Presnosť: <span id="ocr-confidence">0</span>%</p>
+            </div>
+
+            <button id="continue-to-translate-btn" class="btn btn-primary hidden">Pokračovať na preklad ➜</button>
+        </section>
+
+        <!-- Step 3: Language Selection & Translation -->
+        <section id="step3" class="step">
+            <h2>Krok 3: Výber jazyka a preklad</h2>
+
+            <div class="input-group">
+                <label>Cieľový jazyk:</label>
+                <select id="target-language" class="language-select">
+                    <option value="sk" selected>🇸🇰 Slovenčina (SK)</option>
+                    <option value="cs">🇨🇿 Čeština (CZ)</option>
+                    <option value="en">🇬🇧 English (EN)</option>
+                    <option value="hu">🇭🇺 Magyar (HU)</option>
+                    <option value="ro">🇷🇴 Română (RO)</option>
+                    <option value="de">🇩🇪 Deutsch (DE)</option>
+                </select>
+                <button id="translate-btn" class="btn btn-primary">🌐 Preložiť</button>
+            </div>
+
+            <div id="translation-result" class="hidden">
+                <h3>Preložený text:</h3>
+                <div id="translated-text" class="translation-content"></div>
+            </div>
+
+            <button id="continue-to-editor-btn" class="btn btn-primary hidden">Pokračovať na editor ➜</button>
+        </section>
+
+        <!-- Step 4: Smart Minimal Editor -->
+        <section id="step4" class="step">
+            <h2>Krok 4: Úprava textu etikety</h2>
+
+            <div id="chemical-warning" class="warning-box hidden">
+                ⚠️ <strong>CHEMICKÝ PRODUKT DETEGOVANÝ!</strong><br>
+                Obsahuje CLP signálne slová. Skontrolujte bezpečnostné informácie.
+            </div>
+
+            <div class="editor-container">
+                <div class="input-group">
+                    <label>Názov produktu:</label>
+                    <input type="text" id="label-product-name" maxlength="100">
+                    <span class="char-count"><span id="name-count">0</span>/100</span>
+                </div>
+
+                <div class="input-group">
+                    <label>Účel/použitie:</label>
+                    <textarea id="label-purpose" rows="3" maxlength="200"></textarea>
+                    <span class="char-count"><span id="purpose-count">0</span>/200</span>
+                </div>
+
+                <div class="input-group">
+                    <label>Pokyny (stručne):</label>
+                    <textarea id="label-instructions" rows="3" maxlength="250"></textarea>
+                    <span class="char-count"><span id="instructions-count">0</span>/250</span>
+                </div>
+
+                <div class="input-group">
+                    <label>Bezpečnostné varovanie:</label>
+                    <textarea id="label-warning" rows="2" maxlength="150"></textarea>
+                    <span class="char-count"><span id="warning-count">0</span>/150</span>
+                </div>
+
+                <div class="input-group">
+                    <label>Dovozca (pevný text):</label>
+                    <div class="importer-text">
+                        4 CARS s.r.o.<br>
+                        Dobronivská cesta 1642/6<br>
+                        96001 Zvolen<br>
+                        info@4cars.sk
+                    </div>
+                </div>
+
+                <div id="overflow-warning" class="error-box hidden">
+                    ⚠️ Text je príliš dlhý pre etiketu 68×38 mm! Skráťte obsah.
+                </div>
+
+                <div class="checkbox-group">
+                    <label>
+                        <input type="checkbox" id="confirm-accuracy">
+                        Potvrdzujem správnosť textu (povinné)
+                    </label>
+                </div>
+
+                <button id="preview-pdf-btn" class="btn btn-primary" disabled>
+                    👁️ Náhľad PDF
+                </button>
+            </div>
+        </section>
+
+        <!-- Step 5: PDF Preview & Export -->
+        <section id="step5" class="step">
+            <h2>Krok 5: Náhľad a export</h2>
+
+            <div id="pdf-preview" class="pdf-preview-box">
+                <h3>Náhľad etikety (68×38 mm):</h3>
+                <div class="label-preview" id="label-preview-content">
+                    <!-- Preview will be rendered here -->
+                </div>
+            </div>
+
+            <div class="export-buttons">
+                <button id="export-single-btn" class="btn btn-success btn-large">
+                    📥 Exportovať 1 etikeatu
+                </button>
+                <button id="export-batch-btn" class="btn btn-secondary">
+                    📄 Exportovať A4 (viacero)
+                </button>
+            </div>
+
+            <div class="input-group">
+                <button id="save-to-history-btn" class="btn btn-outline">
+                    💾 Uložiť do histórie
+                </button>
+                <button id="new-label-btn" class="btn btn-outline">
+                    ➕ Nová etiketa
+                </button>
+            </div>
+        </section>
+
+        <!-- History Section -->
+        <section id="history-section" class="history-panel">
+            <h2>📜 História etikiet</h2>
+            <div id="history-list" class="history-list"></div>
+            <button id="clear-history-btn" class="btn btn-danger">🗑️ Vymazať históriu</button>
+        </section>
+
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <p id="loading-text">Spracovávam...</p>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Scripts -->
+    <script src="assets/js/app.js"></script>
+    <script>
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(reg => console.log('Service Worker registered:', reg))
+                    .catch(err => console.error('Service Worker registration failed:', err));
+            });
+        }
+    </script>
+</body>
+</html>
